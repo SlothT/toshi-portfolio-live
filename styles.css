@@ -113,3 +113,17 @@ body[data-motion=off] .skill .miniature{transform:none!important}
  #projects .cloud{padding:8px 14px}
  #projects .cloud .miniature{width:72px}
 }
+
+/* Keep the project gallery compact while preserving readable labels. */
+#projects .layout{gap:clamp(16px,3vh,32px)}
+#projects .cloud-grid{gap:clamp(10px,1.2vw,18px)}
+#projects .cloud{padding:clamp(10px,1vw,16px);gap:clamp(10px,1.2vw,18px)}
+#projects .cloud .miniature{width:clamp(68px,6.5vw,100px)}
+@media(max-width:760px){
+ #projects .layout{padding-top:58px;padding-bottom:64px;gap:14px}
+ #projects .cloud-grid{gap:8px}
+ #projects .cloud{padding:5px 12px}
+ #projects .cloud .miniature{width:58px}
+ #projects .cloud h3{font-size:clamp(17px,4.6vw,20px)}
+ #projects .cloud p{font-size:.88rem;margin-top:3px}
+}
