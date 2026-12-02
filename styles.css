@@ -92,3 +92,24 @@ body[data-page=contact] .arena-art{filter:brightness(.78) saturate(.82) hue-rota
 }
 @media(prefers-reduced-motion:reduce){.skill .miniature{transform:none!important}}
 body[data-motion=off] .skill .miniature{transform:none!important}
+
+/* The timeline and projects share the courtyard's soft, tactile materials. */
+#experience{color:#f8f5e8;background:linear-gradient(100deg,#102f3df2,#16434ada 58%,#173e488c)}
+#experience .timeline{border-left-color:#a8dac1}
+#experience .milestone{color:#f4f5e8;background:#12383ebf;border:1px solid #b9e2ce42;box-shadow:0 5px 18px #06272d38;border-radius:7px;transition:transform .3s,background .3s}
+#experience .milestone:hover,#experience .milestone:focus-within{transform:translateX(5px);background:#22544de8}
+#experience .milestone small{color:#b5daca}
+#experience .milestone:before{background:#f3d271}
+#experience .swiggy{border-left:3px solid #8ecdb7}
+#projects{color:#fff9e8;background:linear-gradient(180deg,#102d3b65,#143c41ad 46%,#0a242ce8)}
+#projects .cloud-grid{gap:clamp(10px,2vw,30px)}
+#projects .cloud{background:#12383eb8;border:1px solid #b9e2ce50;box-shadow:0 7px 22px #08283248;border-radius:8px;color:#f6f5e7;padding:clamp(12px,1.5vw,24px);transition:background .3s,transform .3s}
+#projects .cloud:after{display:none}
+#projects .cloud .miniature{width:clamp(75px,9vw,140px);flex:none}
+#projects .cloud:hover,#projects .cloud:focus-visible{background:#22544de8;transform:translateY(-5px);rotate:0}
+#projects .cloud:hover .miniature,#projects .cloud:focus-visible .miniature{transform:translateY(-6px) rotate(3deg)}
+#projects .cloud p{color:#d2e8d9}
+@media(max-width:760px){
+ #projects .cloud{padding:8px 14px}
+ #projects .cloud .miniature{width:72px}
+}
