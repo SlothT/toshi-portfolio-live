@@ -210,6 +210,6 @@ copyEmail.addEventListener('click', async () => {
     await navigator.clipboard.writeText(copyEmail.dataset.email);
     status.textContent = 'Email copied.';
   } catch {
-    status.textContent = 'Could not copy. Please select the email address above.';
+    status.textContent = 'Could not copy. Email: ' + copyEmail.dataset.email;
   }
 });
