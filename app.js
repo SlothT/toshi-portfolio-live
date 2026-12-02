@@ -40,12 +40,23 @@ motion.onclick = () => {
 drift.onclick = () => { paused = !paused; updateDrift(); };
 prefersReduced.addEventListener('change', setMotion);
 
+const basePath = new URL('.', document.querySelector('script[src$="app.js"]').src).pathname;
+function pathFor(value) {
+  return basePath + (value === 'home' ? '' : value);
+}
 function readRoute() {
-  const raw = location.hash.slice(1).toLowerCase();
-  const [section, project] = raw.startsWith('project-') ? ['projects', raw.slice(8)] : raw.split('/');
+  const raw = location.pathname.slice(basePath.length).replace(/^\/+|\/+$/g, '').toLowerCase();
+  const [section, project] = raw.split('/');
   const page = aliases[section] || section;
   return {page: ids.includes(page) ? page : 'home', story: page === 'projects' && stories.find(s => s.dataset.story === project)};
 }
+function navigate(value, replace = false) {
+  const target = pathFor(value);
+  if (location.pathname === target && !location.hash) return;
+  history[replace ? 'replaceState' : 'pushState'](null, '', target);
+  route();
+}
+
 function animate(el, frames, duration, easing = 'ease-out') {
   const animation = el.animate(frames, {duration, easing, fill:'both'});
   animations.push(animation);
@@ -64,7 +75,7 @@ function show(page, story, focus) {
   stories.forEach(el => { el.hidden = el !== selected; });
   caseStudies.hidden = !selected;
   nav.querySelectorAll('a').forEach(link => {
-    if (link.hash === '#' + page) link.setAttribute('aria-current','page');
+    if (link.dataset.page === page) link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   });
   if (selected) selected.scrollTop = 0;
@@ -145,14 +156,14 @@ async function route() {
 function step(direction) {
   if (busy || selected) return;
   const id = ids[ids.indexOf(active.id) + direction];
-  if (id) location.hash = id;
+  if (id) navigate(id);
 }
 function canScroll(el, direction) {
   return direction > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 2 : el.scrollTop > 2;
 }
 document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (selected && event.key === 'Escape') { location.hash = 'projects'; return; }
+  if (selected && event.key === 'Escape') { navigate('projects'); return; }
   if (selected || !['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(event.key)) return;
   if (event.key === ' ' && event.target.closest('button,summary,a,input,textarea')) return;
   const direction = ['ArrowLeft','ArrowUp'].includes(event.key) || (event.key === ' ' && event.shiftKey) ? -1 : 1;
@@ -197,9 +208,27 @@ entry.addEventListener('pointermove', event => {
   cue.style.top = Math.min(event.clientY - bounds.top + 12, bounds.height - 34) + 'px';
 });
 entry.addEventListener('pointerleave', () => cue.removeAttribute('style'));
-document.querySelectorAll('a[href^="#project-"]').forEach(a => { a.href = '#projects/' + a.hash.slice(9); });
+// Translate older bookmarked fragments into their corresponding clean URLs.
+if (location.hash) {
+  const old = location.hash.slice(1).toLowerCase();
+  const value = old.startsWith('project-') ? 'projects/' + old.slice(8) : old;
+  const [section, project] = value.split('/');
+  const page = aliases[section] || section;
+  if (ids.includes(page)) history.replaceState(null, '', pathFor(page + (project ? '/' + project : '')));
+}
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[data-route]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute('download')) return;
+  event.preventDefault();
+  navigate(link.dataset.route);
+});
 document.body.classList.add('enhanced');
-window.addEventListener('hashchange',route);
+window.addEventListener('popstate',route);
+window.addEventListener('hashchange', () => {
+  const old = location.hash.slice(1);
+  if (!old) return;
+  navigate(old.startsWith('project-') ? 'projects/' + old.slice(8) : (aliases[old] || old), true);
+});
 setMotion();
 route();
 
