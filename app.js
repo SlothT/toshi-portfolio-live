@@ -202,3 +202,14 @@ document.body.classList.add('enhanced');
 window.addEventListener('hashchange',route);
 setMotion();
 route();
+
+const copyEmail = document.querySelector('.copy-email');
+copyEmail.addEventListener('click', async () => {
+  const status = document.querySelector('.copy-status');
+  try {
+    await navigator.clipboard.writeText(copyEmail.dataset.email);
+    status.textContent = 'Email copied.';
+  } catch {
+    status.textContent = 'Could not copy. Please select the email address above.';
+  }
+});
